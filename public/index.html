@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Academy Gatekeeper</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #0d0d2b, #1a0033);
+            overflow: hidden;
+            position: relative;
+        }
+        .background-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="2" fill="rgba(255,255,255,0.2)"/></svg>') repeat;
+            animation: particleMove 15s linear infinite;
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: -1;
+        }
+        @keyframes particleMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 120px 120px; }
+        }
+        .container {
+            text-align: center;
+            z-index: 1;
+        }
+        h1 {
+            color: #00f0ff;
+            text-shadow: 0 0 20px #00f0ff, 0 0 40px #ff007a;
+            font-size: 40px;
+            margin-bottom: 30px;
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00f0ff, 0 0 40px #ff007a; }
+            to { text-shadow: 0 0 30px #00f0ff, 0 0 60px #ff007a; }
+        }
+        .doors {
+            display: flex;
+            gap: 60px;
+            justify-content: center;
+        }
+        .door {
+            width: 220px;
+            height: 320px;
+            background: linear-gradient(45deg, #00ff85, #ff007a);
+            border: 3px solid #f0ff00;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.5s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 25px rgba(0, 255, 133, 0.8);
+            z-index: 2;
+        }
+        .door:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 40px rgba(0, 255, 133, 1), 0 0 80px rgba(255, 0, 122, 0.8);
+        }
+        .door-label {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 12px #000;
+            text-transform: uppercase;
+            transform: rotate(-10deg);
+        }
+        .form-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 10, 30, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px #00f0ff, 0 0 60px #ff007a;
+            width: 350px;
+            z-index: 20;
+            animation: slideIn 0.5s ease;
+            pointer-events: auto;
+        }
+        @keyframes slideIn {
+            from { transform: translate(-50%, -60%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+        .form-container.active {
+            display: block;
+        }
+        .form-container h2 {
+            color: #00f0ff;
+            text-shadow: 0 0 15px #00f0ff;
+            margin-bottom: 20px;
+        }
+        .form-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #f0ff00;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+            pointer-events: auto;
+        }
+        .form-container input::placeholder {
+            color: #ddd;
+        }
+        .form-container input:focus {
+            border-color: #ff007a;
+            box-shadow: 0 0 15px #ff007a;
+        }
+        .form-container button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #00f0ff, #ff007a);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: box-shadow 0.3s ease;
+            pointer-events: auto;
+        }
+        .form-container button:hover {
+            box-shadow: 0 0 25px #00f0ff;
+        }
+        .form-container .close-btn {
+            background: linear-gradient(45deg, #ff3333, #ff9999);
+            margin-top: 10px;
+        }
+        .form-container .close-btn:hover {
+            box-shadow: 0 0 25px #ff3333;
+        }
+        .error {
+            color: #ff3333;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .success {
+            color: #00ff85;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .overlay.active {
+            display: block;
+            pointer-events: auto;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    <div class="background-particles"></div>
+    <div class="container">
+        <h1>Code Academy</h1>
+        <div class="doors">
+            <div class="door" onclick="openForm('signup')">
+                <span class="door-label">Signup Portal</span>
+            </div>
+            <div class="door" onclick="openForm('login')">
+                <span class="door-label">Login Portal</span>
+            </div>
+        </div>
+        <div id="signup-form" class="form-container">
+            <h2>Enter the Portal</h2>
+            <input type="text" id="signup-username" placeholder="Username" autofocus>
+            <input type="password" id="signup-password" placeholder="Password">
+            <button onclick="signup()">Activate Signup</button>
+            <button class="close-btn" onclick="closeForm()">Close Portal</button>
+            <p id="signup-message"></p>
+        </div>
+        <div id="login-form" class="form-container">
+            <h2>Access the Portal</h2>
+            <input type="text" id="login-username" placeholder="Username" autofocus>
+            <input type="password" id="login-password" placeholder="Password">
+            <button onclick="login()">Enter Portal</button>
+            <button class="close-btn" onclick="closeForm()">Close Portal</button>
+            <p id="login-message"></p>
+        </div>
+    </div>
+
+    <script>
+        function openForm(formType) {
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById(`${formType}-form`).classList.add('active');
+            document.getElementById(`${formType}-username`).focus();
+        }
+
+        function closeForm() {
+            document.getElementById('overlay').classList.remove('active');
+            document.getElementById('signup-form').classList.remove('active');
+            document.getElementById('login-form').classList.remove('active');
+            document.getElementById('signup-message').textContent = '';
+            document.getElementById('login-message').textContent = '';
+        }
+
+        document.getElementById('overlay').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeForm();
+            }
+        });
+
+        async function signup() {
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const messageEl = document.getElementById('signup-message');
+
+            try {
+                const response = await fetch('/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                
+                messageEl.className = response.ok ? 'success' : 'error';
+                messageEl.textContent = data.message || data.error;
+            } catch (error) {
+                messageEl.className = 'error';
+                messageEl.textContent = 'Network error';
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const messageEl = document.getElementById('login-message');
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                
+                messageEl.className = response.ok ? 'success' : 'error';
+                messageEl.textContent = data.message || data.error;
+            } catch (error) {
+                messageEl.className = 'error';
+                messageEl.textContent = 'Network error';
+            }
+        }
+    </script>
+</body>
+</html>
